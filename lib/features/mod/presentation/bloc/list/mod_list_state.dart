@@ -13,25 +13,21 @@ final class ModListLoading extends ModListState {
 /// Список успешно загружен
 final class ModListLoaded extends ModListState {
   const ModListLoaded({
-    required this.allMods,
-    required this.filteredMods,
+    required this.mods,
     this.searchQuery = '',
   });
 
-  final List<ModModel> allMods;
-  final List<ModModel> filteredMods;
+  final List<ModModel> mods;
   final String searchQuery;
 
-  bool get isEmpty => filteredMods.isEmpty;
+  bool get isEmpty => mods.isEmpty;
 
   ModListLoaded copyWith({
-    List<ModModel>? allMods,
-    List<ModModel>? filteredMods,
+    List<ModModel>? mods,
     String? searchQuery,
   }) {
     return ModListLoaded(
-      allMods: allMods ?? this.allMods,
-      filteredMods: filteredMods ?? this.filteredMods,
+      mods: mods ?? this.mods,
       searchQuery: searchQuery ?? this.searchQuery,
     );
   }

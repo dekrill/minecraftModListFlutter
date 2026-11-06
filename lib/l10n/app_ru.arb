@@ -19,6 +19,8 @@
   "languageToggle": "Сменить язык",
   "loading": "Загрузка...",
   "retry": "Повторить",
+  "errorLoadingMods": "Не удалось загрузить список модов",
+  "errorLoadingModDetail": "Не удалось загрузить данные о моде",
   "authorPrefix": "Автор: {author}",
   "@authorPrefix": {
     "placeholders": {

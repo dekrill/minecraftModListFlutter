@@ -19,6 +19,8 @@
   "languageToggle": "Change language",
   "loading": "Loading...",
   "retry": "Retry",
+  "errorLoadingMods": "Failed to load mods list",
+  "errorLoadingModDetail": "Failed to load mod details",
   "authorPrefix": "Author: {author}",
   "@authorPrefix": {
     "placeholders": {

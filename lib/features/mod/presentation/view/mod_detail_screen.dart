@@ -85,13 +85,13 @@ class _ModDetailView extends StatelessWidget {
                 ),
               ),
             ),
-          ModDetailError(:final message) => Scaffold(
+          ModDetailError() => Scaffold(
               appBar: AppBar(
                 title: Text(l10n.appTitle),
               ),
               body: Center(
                 child: Text(
-                  message,
+                  l10n.errorLoadingModDetail,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colorScheme.error,
                   ),

@@ -10,9 +10,21 @@ final class ModRepository implements IModRepository {
   const ModRepository();
 
   @override
-  Future<List<ModModel>> getMods() async {
-    // Небольшая задержка для симуляции асинхронного источника данных
-    return Future.value(mockMods);
+  Future<List<ModModel>> getMods({String? query}) async {
+    // В ЛР3 запрос пойдет на сервер Modrinth с параметром запроса query
+    final trimmed = query?.trim().toLowerCase() ?? '';
+    if (trimmed.isEmpty) {
+      return Future.value(mockMods);
+    }
+
+    final filtered = mockMods.where((mod) {
+      final titleMatches = mod.title.toLowerCase().contains(trimmed);
+      final descMatches = mod.description.toLowerCase().contains(trimmed);
+      final authorMatches = mod.author.toLowerCase().contains(trimmed);
+      return titleMatches || descMatches || authorMatches;
+    }).toList();
+
+    return Future.value(filtered);
   }
 
   @override

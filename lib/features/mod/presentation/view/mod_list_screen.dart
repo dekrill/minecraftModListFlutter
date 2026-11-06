@@ -83,12 +83,12 @@ class _ModListScreenState extends State<ModListScreen> {
                 ModListLoading() => const Center(
                     child: CircularProgressIndicator(),
                   ),
-                ModListError(:final message) => Center(
+                ModListError() => Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          message,
+                          l10n.errorLoadingMods,
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: colorScheme.error,
                           ),
@@ -163,11 +163,11 @@ class _ModListScreenState extends State<ModListScreen> {
                                 key: const PageStorageKey('mod_list_scroll_key'),
                                 padding:
                                     const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                                itemCount: state.filteredMods.length,
+                                itemCount: state.mods.length,
                                 separatorBuilder: (context, index) =>
                                     const SizedBox(height: 12),
                                 itemBuilder: (context, index) {
-                                  final mod = state.filteredMods[index];
+                                  final mod = state.mods[index];
                                   return ModCard(
                                     mod: mod,
                                     onTap: () => context.push('/mod/${mod.id}'),

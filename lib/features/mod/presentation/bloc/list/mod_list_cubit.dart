@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:minecraft_mod_list/features/mod/domain/i_mod_repository.dart';
-import 'package:minecraft_mod_list/features/mod/domain/mod_model.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/bloc/list/mod_list_state.dart';
 
 /// Cubit управления состоянием экрана списка модов.
@@ -14,37 +13,29 @@ class ModListCubit extends Cubit<ModListState> {
     emit(const ModListLoading());
     try {
       final mods = await _repository.getMods();
+      if (isClosed) return;
       emit(ModListLoaded(
-        allMods: mods,
-        filteredMods: mods,
+        mods: mods,
         searchQuery: '',
       ));
-    } catch (e) {
-      emit(ModListError(e.toString()));
+    } catch (_) {
+      if (isClosed) return;
+      emit(const ModListError('errorLoadingMods'));
     }
   }
 
-  /// Фильтрация по поисковому запросу
-  void search(String query) {
-    final currentState = state;
-    if (currentState is! ModListLoaded) return;
-
-    final trimmed = query.trim().toLowerCase();
-    final List<ModModel> filtered;
-    if (trimmed.isEmpty) {
-      filtered = currentState.allMods;
-    } else {
-      filtered = currentState.allMods.where((mod) {
-        final titleMatches = mod.title.toLowerCase().contains(trimmed);
-        final descMatches = mod.description.toLowerCase().contains(trimmed);
-        final authorMatches = mod.author.toLowerCase().contains(trimmed);
-        return titleMatches || descMatches || authorMatches;
-      }).toList();
+  /// Поиск модов через репозиторий
+  Future<void> search(String query) async {
+    try {
+      final mods = await _repository.getMods(query: query);
+      if (isClosed) return;
+      emit(ModListLoaded(
+        mods: mods,
+        searchQuery: query,
+      ));
+    } catch (_) {
+      if (isClosed) return;
+      emit(const ModListError('errorLoadingMods'));
     }
-
-    emit(currentState.copyWith(
-      searchQuery: query,
-      filteredMods: filtered,
-    ));
   }
 }
