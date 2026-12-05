@@ -4,11 +4,7 @@ import 'package:minecraft_mod_list/features/mod/presentation/utils/mod_format.da
 
 /// Иконка мода с поддержкой асинхронной загрузки и fallback-заглушки.
 class ModIcon extends StatelessWidget {
-  const ModIcon({
-    super.key,
-    required this.mod,
-    this.size = 48,
-  });
+  const ModIcon({super.key, required this.mod, this.size = 48});
 
   final ModModel mod;
   final double size;
@@ -17,6 +13,7 @@ class ModIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final borderRadius = BorderRadius.circular(size * 0.2);
+    final fallback = _buildFallback(theme);
 
     return ClipRRect(
       borderRadius: borderRadius,
@@ -24,18 +21,19 @@ class ModIcon extends StatelessWidget {
         width: size,
         height: size,
         color: theme.colorScheme.primaryContainer,
-        child: Image.network(
-          mod.iconUrl,
-          fit: BoxFit.cover,
-          width: size,
-          height: size,
-          errorBuilder: (context, error, stackTrace) =>
-              _buildFallback(theme),
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return _buildFallback(theme);
-          },
-        ),
+        child: mod.iconUrl.isEmpty
+            ? fallback
+            : Image.network(
+                mod.iconUrl,
+                fit: BoxFit.cover,
+                width: size,
+                height: size,
+                errorBuilder: (context, error, stackTrace) => fallback,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return fallback;
+                },
+              ),
       ),
     );
   }

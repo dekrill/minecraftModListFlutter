@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:minecraft_mod_list/common/network/load_exception.dart';
 import 'package:minecraft_mod_list/features/mod/domain/i_mod_repository.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/bloc/detail/mod_detail_state.dart';
 
@@ -8,20 +9,29 @@ class ModDetailCubit extends Cubit<ModDetailState> {
 
   final IModRepository _repository;
 
-  /// Загрузить информацию о моде по [id]
+  /// Загрузить информацию о моде по [id].
   Future<void> load(String id) async {
     emit(const ModDetailLoading());
+
     try {
       final mod = await _repository.getModById(id);
       if (isClosed) return;
-      if (mod != null) {
-        emit(ModDetailLoaded(mod));
-      } else {
+      if (mod == null) {
         emit(ModDetailNotFound(id));
+      } else {
+        emit(ModDetailLoaded(mod));
       }
-    } catch (_) {
+    } on LoadException catch (failure) {
       if (isClosed) return;
-      emit(const ModDetailError('errorLoadingModDetail'));
+      emit(ModDetailError(id: id, failure: failure));
+    }
+  }
+
+  /// Повторить загрузку после ошибки.
+  Future<void> retry() async {
+    final current = state;
+    if (current is ModDetailError) {
+      return load(current.id);
     }
   }
 }

@@ -20,7 +20,18 @@ extension ModFormat on ModModel {
     return '${thousands.toStringAsFixed(0)}k';
   }
 
+  /// Последние версии игры для показа на экране детали
+  List<String> get recentGameVersions {
+    final releases = gameVersions.where(
+      (version) => RegExp(r'^\d+\.\d+(\.\d+)?$').hasMatch(version),
+    );
+    return releases
+        .toList(growable: false)
+        .reversed
+        .take(8)
+        .toList(growable: false);
+  }
+
   /// Первая буква для аватара-заглушки
-  String get initialLetter =>
-      title.isNotEmpty ? title[0].toUpperCase() : 'M';
+  String get initialLetter => title.isNotEmpty ? title[0].toUpperCase() : 'M';
 }

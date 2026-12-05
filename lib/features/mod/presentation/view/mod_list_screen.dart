@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minecraft_mod_list/common/l10n/locale_cubit.dart';
+import 'package:minecraft_mod_list/common/network/load_exception.dart';
 import 'package:minecraft_mod_list/common/theme/theme_cubit.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/bloc/list/mod_list_cubit.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/bloc/list/mod_list_state.dart';
+import 'package:minecraft_mod_list/features/mod/presentation/utils/load_error_message.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/view/widgets/mod_card.dart';
 import 'package:minecraft_mod_list/l10n/app_localizations.dart';
 
@@ -19,16 +21,13 @@ class ModListScreen extends StatefulWidget {
 class _ModListScreenState extends State<ModListScreen> {
   late final TextEditingController _searchController;
 
-  void _initSearchController() {
-    final state = context.read<ModListCubit>().state;
-    final initialQuery = state is ModListLoaded ? state.searchQuery : '';
-    _searchController = TextEditingController(text: initialQuery);
-  }
-
   @override
   void initState() {
     super.initState();
-    _initSearchController();
+    final state = context.read<ModListCubit>().state;
+    _searchController = TextEditingController(
+      text: state is ModListLoaded ? state.query : '',
+    );
   }
 
   @override
@@ -72,114 +71,226 @@ class _ModListScreenState extends State<ModListScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 840),
-          child: BlocConsumer<ModListCubit, ModListState>(
-            listener: (context, state) {
-              if (state is ModListLoaded && _searchController.text != state.searchQuery) {
-                _searchController.text = state.searchQuery;
-              }
-            },
-            builder: (context, state) {
-              return switch (state) {
-                ModListLoading() => const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                ModListError() => Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.errorLoadingMods,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: colorScheme.error,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: () => context.read<ModListCubit>().load(),
-                          child: Text(l10n.retry),
-                        ),
-                      ],
-                    ),
-                  ),
-                ModListLoaded() => Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                        child: TextField(
-                          controller: _searchController,
-                          onChanged: (query) =>
-                              context.read<ModListCubit>().search(query),
-                          decoration: InputDecoration(
-                            hintText: l10n.searchPlaceholder,
-                            prefixIcon: const Icon(Icons.search_rounded),
-                            suffixIcon: state.searchQuery.isNotEmpty
-                                ? IconButton(
-                                    icon: const Icon(Icons.clear_rounded),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      context.read<ModListCubit>().search('');
-                                    },
-                                  )
-                                : null,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: state.isEmpty
-                            ? Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.search_off_rounded,
-                                        size: 64,
-                                        color: colorScheme.outline,
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        l10n.noModsFound,
-                                        style:
-                                            theme.textTheme.titleMedium?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: colorScheme.onSurface,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        l10n.noModsFoundHint,
-                                        textAlign: TextAlign.center,
-                                        style:
-                                            theme.textTheme.bodyMedium?.copyWith(
-                                          color: colorScheme.outline,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            : ListView.separated(
-                                key: const PageStorageKey('mod_list_scroll_key'),
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                                itemCount: state.mods.length,
-                                separatorBuilder: (context, index) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final mod = state.mods[index];
-                                  return ModCard(
-                                    mod: mod,
-                                    onTap: () => context.push('/mod/${mod.id}'),
-                                  );
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _searchController,
+                  builder: (context, value, child) {
+                    return TextField(
+                      controller: _searchController,
+                      onChanged: (query) =>
+                          context.read<ModListCubit>().search(query),
+                      decoration: InputDecoration(
+                        hintText: l10n.searchPlaceholder,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: value.text.isEmpty
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.clear_rounded),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  context.read<ModListCubit>().search('');
                                 },
                               ),
                       ),
-                    ],
-                  ),
-              };
-            },
+                    );
+                  },
+                ),
+              ),
+              Expanded(
+                child: BlocBuilder<ModListCubit, ModListState>(
+                  builder: (context, state) {
+                    return switch (state) {
+                      ModListLoading() => const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                      ModListError(:final failure) => _LoadErrorView(
+                        failure: failure,
+                        onRetry: () => context.read<ModListCubit>().retry(),
+                      ),
+                      ModListLoaded() => _buildLoaded(
+                        context,
+                        state,
+                        l10n,
+                        theme,
+                        colorScheme,
+                      ),
+                    };
+                  },
+                ),
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoaded(
+    BuildContext context,
+    ModListLoaded state,
+    AppLocalizations l10n,
+    ThemeData theme,
+    ColorScheme colorScheme,
+  ) {
+    if (state.isEmpty) {
+      return _EmptyView(l10n: l10n, theme: theme, colorScheme: colorScheme);
+    }
+
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.extentAfter < 400) {
+          final cubit = context.read<ModListCubit>();
+          final current = cubit.state;
+          if (current is ModListLoaded &&
+              current.paging == ModListPaging.idle) {
+            cubit.loadMore();
+          }
+        }
+        return false;
+      },
+      child: ListView.separated(
+        key: PageStorageKey('mod_list_scroll_${state.query}'),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        itemCount: state.mods.length + (state.hasMore ? 1 : 0),
+        separatorBuilder: (context, index) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          if (index == state.mods.length) {
+            return _ListFooter(state: state);
+          }
+          final mod = state.mods[index];
+          return ModCard(mod: mod, onTap: () => context.push('/mod/${mod.id}'));
+        },
+      ),
+    );
+  }
+}
+
+class _ListFooter extends StatelessWidget {
+  const _ListFooter({required this.state});
+
+  final ModListLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return switch (state.paging) {
+      ModListPaging.loading => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      ),
+      ModListPaging.failed => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          children: [
+            Text(
+              l10n.loadMoreFailed,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.read<ModListCubit>().loadMore(),
+              child: Text(l10n.retry),
+            ),
+          ],
+        ),
+      ),
+      ModListPaging.idle => const SizedBox(height: 24),
+    };
+  }
+}
+
+class _LoadErrorView extends StatelessWidget {
+  const _LoadErrorView({required this.failure, required this.onRetry});
+
+  final LoadException failure;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cloud_off_rounded,
+              size: 64,
+              color: theme.colorScheme.outline,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              failure.message(l10n),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyView extends StatelessWidget {
+  const _EmptyView({
+    required this.l10n,
+    required this.theme,
+    required this.colorScheme,
+  });
+
+  final AppLocalizations l10n;
+  final ThemeData theme;
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.search_off_rounded,
+              size: 64,
+              color: colorScheme.outline,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.noModsFound,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.noModsFoundHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.outline,
+              ),
+            ),
+          ],
         ),
       ),
     );
