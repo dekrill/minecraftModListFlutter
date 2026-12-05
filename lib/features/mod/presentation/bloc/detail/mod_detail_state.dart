@@ -1,3 +1,4 @@
+import 'package:minecraft_mod_list/common/network/load_exception.dart';
 import 'package:minecraft_mod_list/features/mod/domain/mod_model.dart';
 
 /// Состояние экрана детальной информации о моде.
@@ -5,28 +6,29 @@ sealed class ModDetailState {
   const ModDetailState();
 }
 
-/// Загрузка деталей мода
+/// Детали мода загружаются.
 final class ModDetailLoading extends ModDetailState {
   const ModDetailLoading();
 }
 
-/// Детали мода успешно загружены
+/// Детали мода успешно загружены.
 final class ModDetailLoaded extends ModDetailState {
   const ModDetailLoaded(this.mod);
 
   final ModModel mod;
 }
 
-/// Мод с данным id не найден в репозитории
+/// Мод с данным id не найден.
 final class ModDetailNotFound extends ModDetailState {
   const ModDetailNotFound(this.id);
 
   final String id;
 }
 
-/// Ошибка при загрузке
+/// Детали не загрузились.
 final class ModDetailError extends ModDetailState {
-  const ModDetailError(this.message);
+  const ModDetailError({required this.id, required this.failure});
 
-  final String message;
+  final String id;
+  final LoadException failure;
 }
