@@ -19,8 +19,12 @@
   "languageToggle": "Сменить язык",
   "loading": "Загрузка...",
   "retry": "Повторить",
-  "errorLoadingMods": "Не удалось загрузить список модов",
-  "errorLoadingModDetail": "Не удалось загрузить данные о моде",
+  "loadMoreFailed": "Не удалось загрузить ещё",
+  "errorNetwork": "Нет соединения. Проверьте интернет",
+  "errorTimeout": "Сервер не отвечает. Попробуйте ещё раз",
+  "errorRateLimited": "Слишком много запросов. Подождите минуту",
+  "errorServer": "Ошибка на стороне сервера",
+  "errorBadResponse": "Сервер вернул неожиданный ответ",
   "authorPrefix": "Автор: {author}",
   "@authorPrefix": {
     "placeholders": {

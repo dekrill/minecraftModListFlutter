@@ -1,41 +1,57 @@
+import 'package:minecraft_mod_list/common/network/load_exception.dart';
 import 'package:minecraft_mod_list/features/mod/domain/mod_model.dart';
+
+/// Состояние подгрузки следующей страницы.
+enum ModListPaging { idle, loading, failed }
 
 /// Состояние экрана списка модов.
 sealed class ModListState {
   const ModListState();
 }
 
-/// Загрузка данных списка
+/// Первая страница загружается.
 final class ModListLoading extends ModListState {
   const ModListLoading();
 }
 
-/// Список успешно загружен
+/// Список успешно загружен.
 final class ModListLoaded extends ModListState {
   const ModListLoaded({
     required this.mods,
-    this.searchQuery = '',
+    required this.query,
+    required this.hasMore,
+    required this.nextOffset,
+    this.paging = ModListPaging.idle,
   });
 
   final List<ModModel> mods;
-  final String searchQuery;
+  final String query;
+  final bool hasMore;
+  final int nextOffset;
+  final ModListPaging paging;
 
   bool get isEmpty => mods.isEmpty;
 
   ModListLoaded copyWith({
     List<ModModel>? mods,
-    String? searchQuery,
+    bool? hasMore,
+    int? nextOffset,
+    ModListPaging? paging,
   }) {
     return ModListLoaded(
       mods: mods ?? this.mods,
-      searchQuery: searchQuery ?? this.searchQuery,
+      query: query,
+      hasMore: hasMore ?? this.hasMore,
+      nextOffset: nextOffset ?? this.nextOffset,
+      paging: paging ?? this.paging,
     );
   }
 }
 
-/// Ошибка загрузки списка
+/// Список не загрузился.
 final class ModListError extends ModListState {
-  const ModListError(this.message);
+  const ModListError({required this.failure, required this.query});
 
-  final String message;
+  final LoadException failure;
+  final String query;
 }

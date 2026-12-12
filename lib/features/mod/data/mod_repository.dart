@@ -1,39 +1,44 @@
-import 'package:minecraft_mod_list/features/mod/data/mock_mods.dart';
+import 'package:minecraft_mod_list/common/network/load_exception.dart';
+import 'package:minecraft_mod_list/features/mod/data/data_sources/i_mod_data_source.dart';
+import 'package:minecraft_mod_list/features/mod/data/mappers/mod_mapper.dart';
 import 'package:minecraft_mod_list/features/mod/domain/i_mod_repository.dart';
 import 'package:minecraft_mod_list/features/mod/domain/mod_model.dart';
+import 'package:minecraft_mod_list/features/mod/domain/mods_page.dart';
 
-/// Реализация репозитория модов на моковых данных.
-///
-/// В ЛР3 вместо моков будет сетевой источник данных, при этом
-/// интерфейс [IModRepository] и доменная модель останутся неизменными.
+/// Репозиторий каталога модов: переводит ответы источника в доменные модели.
 final class ModRepository implements IModRepository {
-  const ModRepository();
+  const ModRepository(this._dataSource);
+
+  final IModDataSource _dataSource;
 
   @override
-  Future<List<ModModel>> getMods({String? query}) async {
-    // В ЛР3 запрос пойдет на сервер Modrinth с параметром запроса query
-    final trimmed = query?.trim().toLowerCase() ?? '';
-    if (trimmed.isEmpty) {
-      return Future.value(mockMods);
-    }
+  Future<ModsPage> getMods({
+    String query = '',
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    final response = await _dataSource.searchMods(
+      query: query,
+      offset: offset,
+      limit: limit,
+    );
+    final items = response.hits
+        .map((hit) => hit.toModel())
+        .toList(growable: false);
 
-    final filtered = mockMods.where((mod) {
-      final titleMatches = mod.title.toLowerCase().contains(trimmed);
-      final descMatches = mod.description.toLowerCase().contains(trimmed);
-      final authorMatches = mod.author.toLowerCase().contains(trimmed);
-      return titleMatches || descMatches || authorMatches;
-    }).toList();
-
-    return Future.value(filtered);
+    return ModsPage(
+      items: items,
+      hasMore: response.offset + items.length < response.totalHits,
+    );
   }
 
   @override
   Future<ModModel?> getModById(String id) async {
-    for (final mod in mockMods) {
-      if (mod.id == id) {
-        return Future.value(mod);
-      }
+    try {
+      final detail = await _dataSource.getModDetail(id);
+      return detail.toModel();
+    } on LoadNotFoundException {
+      return null;
     }
-    return Future.value(null);
   }
 }

@@ -19,8 +19,12 @@
   "languageToggle": "Change language",
   "loading": "Loading...",
   "retry": "Retry",
-  "errorLoadingMods": "Failed to load mods list",
-  "errorLoadingModDetail": "Failed to load mod details",
+  "loadMoreFailed": "Failed to load more",
+  "errorNetwork": "No connection. Check your internet",
+  "errorTimeout": "The server is not responding. Try again",
+  "errorRateLimited": "Too many requests. Wait a minute",
+  "errorServer": "Server error",
+  "errorBadResponse": "The server returned an unexpected response",
   "authorPrefix": "Author: {author}",
   "@authorPrefix": {
     "placeholders": {
