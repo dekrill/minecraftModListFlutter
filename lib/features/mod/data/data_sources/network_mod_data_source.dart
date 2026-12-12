@@ -5,6 +5,7 @@ import 'package:minecraft_mod_list/features/mod/data/data_sources/i_mod_data_sou
 import 'package:minecraft_mod_list/features/mod/data/dto/mod_detail_dto.dart';
 import 'package:minecraft_mod_list/features/mod/data/dto/mod_project_dto.dart';
 import 'package:minecraft_mod_list/features/mod/data/dto/mod_search_response_dto.dart';
+import 'package:minecraft_mod_list/features/mod/data/dto/mod_version_dto.dart';
 
 /// Сетевой источник данных: ходит в [ModApi] и переводит сбои в [LoadException].
 final class NetworkModDataSource implements IModDataSource {
@@ -41,20 +42,24 @@ final class NetworkModDataSource implements IModDataSource {
   }
 
   Future<String> _resolveAuthor(String teamId) async {
-    final members = await _api.fetchTeamMembers(teamId);
-    if (members.isEmpty) {
-      return '';
-    }
+    try {
+      final members = await _guard(() => _api.fetchTeamMembers(teamId));
+      if (members.isEmpty) {
+        return '';
+      }
 
-    for (final role in const ['Owner', 'Project Lead']) {
-      for (final member in members) {
-        if (member.role == role) {
-          return member.user.username;
+      for (final role in const ['Owner', 'Project Lead']) {
+        for (final member in members) {
+          if (member.role == role) {
+            return member.user.username;
+          }
         }
       }
-    }
 
-    return members.first.user.username;
+      return members.first.user.username;
+    } on LoadException {
+      return '';
+    }
   }
 
   Future<List<ModProjectDto>> _resolveDependencies(
@@ -64,7 +69,13 @@ final class NetworkModDataSource implements IModDataSource {
       return const [];
     }
 
-    final version = await _api.fetchVersion(versions.last);
+    final ModVersionDto version;
+    try {
+      version = await _guard(() => _api.fetchVersion(versions.last));
+    } on LoadException {
+      return const [];
+    }
+
     final ids = version.dependencies
         .where((item) => item.dependencyType == 'required')
         .map((item) => item.projectId)
@@ -77,7 +88,17 @@ final class NetworkModDataSource implements IModDataSource {
       return const [];
     }
 
-    return Future.wait(ids.map(_api.fetchProject), eagerError: true);
+    final projects = await Future.wait(
+      ids.map((id) async {
+        try {
+          return await _guard(() => _api.fetchProject(id));
+        } on LoadException {
+          return null;
+        }
+      }),
+    );
+
+    return projects.whereType<ModProjectDto>().toList(growable: false);
   }
 
   Future<T> _guard<T>(Future<T> Function() request) async {
