@@ -11,9 +11,10 @@ abstract final class DioClient {
         baseUrl: baseUrl,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 15),
-        headers: const {
+        headers: {
           'Accept': 'application/json',
-          'User-Agent': 'minecraft-mod-list/1.0 (omsk university lab)',
+          if (!kIsWeb)
+            'User-Agent': 'minecraft-mod-list/1.0 (omsk university lab)',
         },
       ),
     );
