@@ -14,12 +14,12 @@ class ModDetailCubit extends Cubit<ModDetailState> {
     emit(const ModDetailLoading());
 
     try {
-      final mod = await _repository.getModById(id);
+      final details = await _repository.getModById(id);
       if (isClosed) return;
-      if (mod == null) {
+      if (details == null) {
         emit(ModDetailNotFound(id));
       } else {
-        emit(ModDetailLoaded(mod));
+        emit(ModDetailLoaded(details.mod, fromCache: details.fromCache));
       }
     } on LoadException catch (failure) {
       if (isClosed) return;

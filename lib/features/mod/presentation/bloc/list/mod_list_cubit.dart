@@ -31,6 +31,7 @@ class ModListCubit extends Cubit<ModListState> {
           query: query,
           hasMore: page.hasMore,
           nextOffset: page.items.length,
+          fromCache: page.fromCache,
         ),
       );
     } on LoadException catch (failure) {
@@ -87,6 +88,7 @@ class ModListCubit extends Cubit<ModListState> {
           hasMore: page.hasMore,
           nextOffset: current.nextOffset + page.items.length,
           paging: ModListPaging.idle,
+          fromCache: current.fromCache || page.fromCache,
         ),
       );
     } on LoadException {

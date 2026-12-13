@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:minecraft_mod_list/common/settings/settings_storage.dart';
 
 /// Cubit управления языком интерфейса (ru/en).
 class LocaleCubit extends Cubit<Locale> {
-  LocaleCubit() : super(const Locale('ru'));
+  LocaleCubit(this._settings) : super(_settings.locale);
 
-  /// Переключить между русским и английским языком
+  final SettingsStorage _settings;
+
   void toggleLocale() {
-    emit(state.languageCode == 'ru' ? const Locale('en') : const Locale('ru'));
+    final next = state.languageCode == 'ru'
+        ? const Locale('en')
+        : const Locale('ru');
+    emit(next);
+    _settings.setLocale(next);
   }
 
   void setLocale(Locale locale) {
     emit(locale);
+    _settings.setLocale(locale);
   }
 }

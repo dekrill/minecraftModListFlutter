@@ -22,6 +22,7 @@ final class ModListLoaded extends ModListState {
     required this.hasMore,
     required this.nextOffset,
     this.paging = ModListPaging.idle,
+    this.fromCache = false,
   });
 
   final List<ModModel> mods;
@@ -29,6 +30,7 @@ final class ModListLoaded extends ModListState {
   final bool hasMore;
   final int nextOffset;
   final ModListPaging paging;
+  final bool fromCache;
 
   bool get isEmpty => mods.isEmpty;
 
@@ -37,6 +39,7 @@ final class ModListLoaded extends ModListState {
     bool? hasMore,
     int? nextOffset,
     ModListPaging? paging,
+    bool? fromCache,
   }) {
     return ModListLoaded(
       mods: mods ?? this.mods,
@@ -44,6 +47,7 @@ final class ModListLoaded extends ModListState {
       hasMore: hasMore ?? this.hasMore,
       nextOffset: nextOffset ?? this.nextOffset,
       paging: paging ?? this.paging,
+      fromCache: fromCache ?? this.fromCache,
     );
   }
 }

@@ -13,9 +13,10 @@ final class ModDetailLoading extends ModDetailState {
 
 /// Детали мода успешно загружены.
 final class ModDetailLoaded extends ModDetailState {
-  const ModDetailLoaded(this.mod);
+  const ModDetailLoaded(this.mod, {this.fromCache = false});
 
   final ModModel mod;
+  final bool fromCache;
 }
 
 /// Мод с данным id не найден.
