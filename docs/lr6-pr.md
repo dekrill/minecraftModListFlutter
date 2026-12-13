@@ -36,7 +36,7 @@
 
 | Широкое окно: список и деталь | Узкое окно: список | Узкое окно: деталь |
 |---|---|---|
-| ![Широкое окно](docs/screenshots/lab6-list-offline.png) | ![Узкий список](docs/screenshots/lab6-list-narrow.png) | ![Узкая деталь](docs/screenshots/lab6-detail-narrow.png) |
+| ![Широкое окно](docs/screenshots/lab6-detail-offline.png) | ![Узкий список](docs/screenshots/lab6-list-narrow.png) | ![Узкая деталь](docs/screenshots/lab6-detail-narrow.png) |
 
 | Экспорт в браузере | Local Storage |
 |---|---|
