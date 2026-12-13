@@ -3,10 +3,7 @@ import 'package:minecraft_mod_list/common/theme/app_colors.dart';
 
 /// Компактный чип с названием загрузчика модов.
 class LoaderChip extends StatelessWidget {
-  const LoaderChip({
-    super.key,
-    required this.loader,
-  });
+  const LoaderChip({super.key, required this.loader});
 
   final String loader;
 
@@ -19,10 +16,7 @@ class LoaderChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withAlpha(38),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: color.withAlpha(128),
-          width: 1,
-        ),
+        border: Border.all(color: color.withAlpha(128), width: 1),
       ),
       child: Text(
         loader,

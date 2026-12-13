@@ -40,5 +40,30 @@
         "type": "int"
       }
     }
+  },
+  "favoritesTitle": "Избранное",
+  "favoritesEmpty": "В избранном пока пусто",
+  "actionAddFavorite": "Добавить в избранное",
+  "actionRemoveFavorite": "Убрать из избранного",
+  "actionExportFavorites": "Экспортировать избранное",
+  "cacheBanner": "Нет сети. Показаны сохранённые данные",
+  "selectRecordHint": "Выберите мод слева",
+  "exportSavedTo": "Файл сохранён: {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportDownloaded": "Файл избранного скачан",
+  "exportNotSupported": "На этой платформе экспорт файла недоступен",
+  "exportFailed": "Не удалось сохранить файл: {reason}",
+  "@exportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

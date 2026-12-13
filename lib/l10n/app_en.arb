@@ -40,5 +40,30 @@
         "type": "int"
       }
     }
+  },
+  "favoritesTitle": "Favorites",
+  "favoritesEmpty": "No favorites yet",
+  "actionAddFavorite": "Add to favorites",
+  "actionRemoveFavorite": "Remove from favorites",
+  "actionExportFavorites": "Export favorites",
+  "cacheBanner": "No network. Showing saved data",
+  "selectRecordHint": "Select a mod on the left",
+  "exportSavedTo": "File saved: {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportDownloaded": "Favorites file downloaded",
+  "exportNotSupported": "File export is not supported on this platform",
+  "exportFailed": "Could not save the file: {reason}",
+  "@exportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }
