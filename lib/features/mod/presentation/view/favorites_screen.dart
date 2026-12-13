@@ -19,52 +19,56 @@ class FavoritesScreen extends StatelessWidget {
     final expanded = Breakpoints.isExpanded(context);
 
     return BlocBuilder<FavoritesCubit, List<ModModel>>(
-      builder: (context, items) => Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: !expanded,
-          title: Text(l10n.favoritesTitle),
-          actions: [
-            IconButton(
-              onPressed: items.isEmpty ? null : () => _export(context),
-              tooltip: l10n.actionExportFavorites,
-              icon: const Icon(Icons.file_download_rounded),
+      builder: (context, items) => ScaffoldMessenger(
+        child: Builder(
+          builder: (context) => Scaffold(
+            appBar: AppBar(
+              automaticallyImplyLeading: !expanded,
+              title: Text(l10n.favoritesTitle),
+              actions: [
+                IconButton(
+                  onPressed: items.isEmpty ? null : () => _export(context),
+                  tooltip: l10n.actionExportFavorites,
+                  icon: const Icon(Icons.file_download_rounded),
+                ),
+                const SizedBox(width: 8),
+              ],
             ),
-            const SizedBox(width: 8),
-          ],
+            body: items.isEmpty
+                ? Center(
+                    child: Text(
+                      l10n.favoritesEmpty,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  )
+                : Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 840),
+                      child: ListView.separated(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: items.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final mod = items[index];
+                          return ModCard(
+                            mod: mod,
+                            onTap: () => _openDetail(context, mod.id),
+                            trailing: IconButton(
+                              tooltip: l10n.actionRemoveFavorite,
+                              icon: const Icon(Icons.star_rounded),
+                              onPressed: () =>
+                                  context.read<FavoritesCubit>().toggle(mod),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+          ),
         ),
-        body: items.isEmpty
-            ? Center(
-                child: Text(
-                  l10n.favoritesEmpty,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              )
-            : Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 840),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: items.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final mod = items[index];
-                      return ModCard(
-                        mod: mod,
-                        onTap: () => _openDetail(context, mod.id),
-                        trailing: IconButton(
-                          tooltip: l10n.actionRemoveFavorite,
-                          icon: const Icon(Icons.star_rounded),
-                          onPressed: () =>
-                              context.read<FavoritesCubit>().toggle(mod),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
       ),
     );
   }
