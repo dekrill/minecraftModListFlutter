@@ -20,8 +20,6 @@ flutter run -d chrome --web-port 8080
 flutter run -d windows
 ```
 
-Для сборки с плагинами на Windows один раз включите Developer Mode (параметры → система → для разработчиков).
-
 ## Хранение
 
 - Настройки (тема, язык) — `SharedPreferencesWithCache`, ключи `theme_mode` и `locale`.
