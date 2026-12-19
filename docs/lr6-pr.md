@@ -28,25 +28,25 @@
 
 | Список без сети и плашка | Избранное без сети |
 |---|---|
-| ![Список без сети](docs/screenshots/lab6-list-offline.png) | ![Избранное без сети](docs/screenshots/lab6-favorites-offline.png) |
+| ![Список без сети](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-list-offline.png) | ![Избранное без сети](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-favorites-offline.png) |
 
 | Деталь без сети | Ошибка без сети и кэша |
 |---|---|
-| ![Деталь без сети](docs/screenshots/lab6-detail-offline.png) | ![Ошибка](docs/screenshots/lab6-no-cache-error.png) |
+| ![Деталь без сети](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-detail-offline.png) | ![Ошибка](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-no-cache-error.png) |
 
 | Широкое окно: список и деталь | Узкое окно: список | Узкое окно: деталь |
 |---|---|---|
-| ![Широкое окно](docs/screenshots/lab6-detail-offline.png) | ![Узкий список](docs/screenshots/lab6-list-narrow.png) | ![Узкая деталь](docs/screenshots/lab6-detail-narrow.png) |
+| ![Широкое окно](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-detail-offline.png) | ![Узкий список](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-list-narrow.png) | ![Узкая деталь](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-detail-narrow.png) |
 
 | Экспорт в браузере | Local Storage |
 |---|---|
-| ![Экспорт](docs/screenshots/lab6-export-web.png) | ![Local Storage](docs/screenshots/lab6-localstorage-panel.png) |
+| ![Экспорт](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-export-web.png) | ![Local Storage](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-localstorage-panel.png) |
 
 ### Windows
 
 | Приложение | Избранное после перезапуска | Экспорт |
 |---|---|---|
-| ![Windows](docs/screenshots/lab6-windows.png) | ![Избранное](docs/screenshots/lab6-windows-favorites-after-restart.png) | ![Экспорт](docs/screenshots/lab6-windows-export.png) |
+| ![Windows](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-windows.png) | ![Избранное](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-windows-favorites-after-restart.png) | ![Экспорт](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-windows-export.png) |
 
 ## Известные проблемы
 
