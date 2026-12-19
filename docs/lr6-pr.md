@@ -47,11 +47,3 @@
 | Приложение | Избранное после перезапуска | Экспорт |
 |---|---|---|
 | ![Windows](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-windows.png) | ![Избранное](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-windows-favorites-after-restart.png) | ![Экспорт](https://raw.githubusercontent.com/dekrill/minecraftModListFlutter/feature/lab-6_storage/docs/screenshots/lab6-windows-export.png) |
-
-## Известные проблемы
-
-- Кэшируются только страницы, которые уже открывали. Поиск без сети по новому запросу показывает ошибку с «Повторить».
-
-## Вопросы
-
-Нет.
