@@ -1,17 +1,43 @@
-# minecraft_mod_list
+# Minecraft Mod List
 
-A new Flutter project.
+Каталог модов для Minecraft на Flutter. Данные берутся из Modrinth API.
 
-## Getting Started
+## Запуск
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+```
 
-A few resources to get you started if this is your first Flutter project:
+Браузер (порт постоянный, иначе у нового адреса будет пустое хранилище):
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter run -d chrome --web-port 8080
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Второй таргет — Windows:
+
+```bash
+flutter run -d windows
+```
+
+## Хранение
+
+- Настройки (тема, язык) — `SharedPreferencesWithCache`, ключи `theme_mode` и `locale`.
+- Страницы каталога, открытые детали и избранное — `SharedPreferencesAsync`.
+- Страницы каталога сохраняются после каждой успешной загрузки; при отсутствии сети показывается сохранённая страница с плашкой.
+- Избранное хранится целиком, поэтому открывается без сети.
+- В браузере данные лежат в `localStorage`, на Windows — в папке `shared_preferences` профиля приложения.
+
+## Экспорт избранного
+
+Кнопка экспорта на экране «Избранное» сохраняет читаемый JSON `minecraft_mods_favorites.json`.
+
+- Браузер — файл скачивается.
+- Windows — файл пишется в папку загрузок, путь показывается на экране.
+
+## Проверка без сети
+
+1. Открыть список с сетью, затем F12 → Network → Offline и обновить страницу.
+2. Должны остаться те же карточки и плашка «Нет сети. Показаны сохранённые данные».
+3. Раздел «Избранное» открывается без сети.
+4. Если очистить хранилище (F12 → Application → Clear site data) и остаться без сети, показывается ошибка с кнопкой «Повторить».

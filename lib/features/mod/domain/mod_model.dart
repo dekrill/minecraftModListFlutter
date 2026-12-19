@@ -1,9 +1,6 @@
 /// Зависимость (связанный мод).
 final class ModDependencyModel {
-  const ModDependencyModel({
-    required this.id,
-    required this.name,
-  });
+  const ModDependencyModel({required this.id, required this.name});
 
   final String id;
   final String name;

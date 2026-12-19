@@ -10,10 +10,12 @@ class ModCard extends StatelessWidget {
     super.key,
     required this.mod,
     required this.onTap,
+    this.trailing,
   });
 
   final ModModel mod;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +68,10 @@ class ModCard extends StatelessWidget {
                             ),
                           ],
                         ),
+                        if (trailing != null) ...[
+                          const SizedBox(width: 4),
+                          trailing!,
+                        ],
                       ],
                     ),
                     const SizedBox(height: 2),

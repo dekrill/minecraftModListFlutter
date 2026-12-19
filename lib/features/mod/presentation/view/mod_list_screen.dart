@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minecraft_mod_list/common/l10n/locale_cubit.dart';
+import 'package:minecraft_mod_list/common/layout/breakpoints.dart';
 import 'package:minecraft_mod_list/common/network/load_exception.dart';
+import 'package:minecraft_mod_list/common/navigation/app_router.dart';
 import 'package:minecraft_mod_list/common/theme/theme_cubit.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/bloc/list/mod_list_cubit.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/bloc/list/mod_list_state.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/utils/load_error_message.dart';
+import 'package:minecraft_mod_list/features/mod/presentation/view/widgets/cache_banner.dart';
 import 'package:minecraft_mod_list/features/mod/presentation/view/widgets/mod_card.dart';
 import 'package:minecraft_mod_list/l10n/app_localizations.dart';
 
@@ -51,6 +54,11 @@ class _ModListScreenState extends State<ModListScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: l10n.favoritesTitle,
+            icon: const Icon(Icons.star_border_rounded),
+            onPressed: () => _openFavorites(context),
+          ),
           IconButton(
             tooltip: l10n.themeToggle,
             icon: Icon(
@@ -135,36 +143,62 @@ class _ModListScreenState extends State<ModListScreen> {
     ThemeData theme,
     ColorScheme colorScheme,
   ) {
-    if (state.isEmpty) {
-      return _EmptyView(l10n: l10n, theme: theme, colorScheme: colorScheme);
-    }
+    final content = state.isEmpty
+        ? _EmptyView(l10n: l10n, theme: theme, colorScheme: colorScheme)
+        : NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification.metrics.extentAfter < 400) {
+                final cubit = context.read<ModListCubit>();
+                final current = cubit.state;
+                if (current is ModListLoaded &&
+                    current.paging == ModListPaging.idle) {
+                  cubit.loadMore();
+                }
+              }
+              return false;
+            },
+            child: ListView.separated(
+              key: PageStorageKey('mod_list_scroll_${state.query}'),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              itemCount: state.mods.length + (state.hasMore ? 1 : 0),
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                if (index == state.mods.length) {
+                  return _ListFooter(state: state);
+                }
+                final mod = state.mods[index];
+                return ModCard(
+                  mod: mod,
+                  onTap: () => _openDetail(context, mod.id),
+                );
+              },
+            ),
+          );
 
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification.metrics.extentAfter < 400) {
-          final cubit = context.read<ModListCubit>();
-          final current = cubit.state;
-          if (current is ModListLoaded &&
-              current.paging == ModListPaging.idle) {
-            cubit.loadMore();
-          }
-        }
-        return false;
-      },
-      child: ListView.separated(
-        key: PageStorageKey('mod_list_scroll_${state.query}'),
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        itemCount: state.mods.length + (state.hasMore ? 1 : 0),
-        separatorBuilder: (context, index) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          if (index == state.mods.length) {
-            return _ListFooter(state: state);
-          }
-          final mod = state.mods[index];
-          return ModCard(mod: mod, onTap: () => context.push('/mod/${mod.id}'));
-        },
-      ),
+    if (!state.fromCache) return content;
+
+    return Column(
+      children: [
+        const CacheBanner(),
+        Expanded(child: content),
+      ],
     );
+  }
+
+  void _openDetail(BuildContext context, String id) {
+    if (Breakpoints.isExpanded(context)) {
+      context.go(AppRoutes.detail(id));
+    } else {
+      context.push(AppRoutes.detail(id));
+    }
+  }
+
+  void _openFavorites(BuildContext context) {
+    if (Breakpoints.isExpanded(context)) {
+      context.go(AppRoutes.favorites);
+    } else {
+      context.push(AppRoutes.favorites);
+    }
   }
 }
 
